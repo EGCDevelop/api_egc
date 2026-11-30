@@ -23,5 +23,7 @@
         public required decimal MontoAbonado { get; set; }
 
         public required decimal MontoPendiente { get; set; }
+
+        public required int Pagos { get; set; }
     }
 }

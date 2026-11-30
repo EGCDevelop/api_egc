@@ -1,5 +1,8 @@
 ﻿using api_egc.Middles;
+using api_egc.Models;
+using api_egc.Models.Uniforms;
 using api_egc.Models.Uniforms.DTO;
+using api_egc.Utils;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api_egc.Controllers
@@ -51,6 +54,39 @@ namespace api_egc.Controllers
                 return Ok(new
                 {
                     ok = true
+                });
+            }
+            catch (Exception ex)
+            {
+                var fullMessage = ex.InnerException != null
+                                  ? $"{ex.Message} | Original: {ex.InnerException.Message}"
+                                  : ex.Message;
+
+                _logger.LogInformation($"fullMessage == {fullMessage}");
+                _logger.LogInformation($"StackTrace == {ex.StackTrace}");
+
+                return StatusCode(500, fullMessage);
+            }
+        }
+
+        [HttpGet]
+        [Route("get_payment_summary")]
+        public IActionResult GetPaymentSummary([FromQuery] long orderId)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
+                UniformOrder order = OrderMiddles.EXEC_SP_GET_ORDER_BY_ID(connectionString, orderId);
+                IntegranteDto member = AsistenciaUtils.EXEC_SP_GET_INTEGRANTE_BY_ID(connectionString, order.MemberId);
+                List<OrderDetailSummary> details = OrderMiddles.EXEC_SP_GET_ORDER_DETAIL_SUMMARY(connectionString, orderId);
+                List<PaymentHistoryDTO> paymentHistory = PaymentMiddles.EXEC_SP_GET_PAYMENT_HEADER_DTO(connectionString, orderId);
+
+                return Ok(new {
+                    ok = true,
+                    member,
+                    order,
+                    details,
+                    paymentHistory
                 });
             }
             catch (Exception ex)

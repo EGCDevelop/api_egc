@@ -77,7 +77,8 @@ namespace api_egc.Middles
                     MontoAbonado = Utils.Utils.GetValue<decimal>(reader, "MontoAbonado"),
                     MontoPendiente = Utils.Utils.GetValue<decimal>(reader, "MontoPendiente"),
                     NombreEstadoEntrega = Utils.Utils.GetValue<string>(reader, "NombreEstadoEntrega"),
-                    NombreEstadoFinanciero = Utils.Utils.GetValue<string>(reader, "NombreEstadoFinanciero")
+                    NombreEstadoFinanciero = Utils.Utils.GetValue<string>(reader, "NombreEstadoFinanciero"),
+                    Pagos = Utils.Utils.GetValueNull<int>(reader, "Pagos")
                 };
 
                 data.Add(order);
@@ -155,6 +156,43 @@ namespace api_egc.Middles
                     DeliveryDate = Utils.Utils.GetValueNull<DateTime>(reader, "DeliveryDate"),
                     DeliveryReversalComments = Utils.Utils.GetValueNull<string>(reader, "DeliveryReversalComments"),
                     StateActive = Utils.Utils.GetValue<byte>(reader, "StateActive")
+                };
+
+                data.Add(detail);
+            }
+
+            return data;
+        }
+
+        public static List<OrderDetailSummary> EXEC_SP_GET_ORDER_DETAIL_SUMMARY(string connectionString, long orderId)
+        {
+            List<OrderDetailSummary> data = [];
+
+            using SqlConnection connection = new(connectionString);
+            connection.Open();
+
+            using SqlCommand cmd = new("SP_GET_ORDER_DETAIL_SUMMARY", connection);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@orderId", SqlDbType.BigInt).Value = orderId;
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                OrderDetailSummary detail = new()
+                {
+                    Id = Utils.Utils.GetValue<int>(reader, "Id"),
+                    Nombre = Utils.Utils.GetValue<string>(reader, "Nombre"),
+                    Precio = Utils.Utils.GetValue<decimal>(reader, "Precio"),
+                    OrderId = Utils.Utils.GetValue<long>(reader, "OrderId"),
+                    EstadoEntrega = Utils.Utils.GetValue<byte>(reader, "EstadoEntrega"),
+                    NombreEstadoEntrega = Utils.Utils.GetValue<string>(reader, "NombreEstadoEntrega"),
+                    UsuarioEntrega = Utils.Utils.GetValueNull<long>(reader, "UsuarioEntrega"),
+                    NombreInstructorEntrega = Utils.Utils.GetValueNull<string>(reader, "NombreInstructorEntrega"),
+                    FechaEntrega = Utils.Utils.GetValueNull<DateTime>(reader, "FechaEntrega"),
+                    ComentariosReversionEntrega = Utils.Utils.GetValueNull<string>(reader, "ComentariosReversionEntrega"),
+                    Estado = Utils.Utils.GetValue<byte>(reader, "Estado")
                 };
 
                 data.Add(detail);

@@ -7,6 +7,43 @@ namespace api_egc.Middles
 {
     public static class PaymentMiddles
     {
+
+        public static List<PaymentHistoryDTO> EXEC_SP_GET_PAYMENT_HEADER_DTO(string connectionString, long orderId)
+        {
+            List<PaymentHistoryDTO> data = [];
+
+            using SqlConnection connection = new(connectionString);
+            connection.Open();
+
+            using SqlCommand cmd = new("SP_GET_PAYMENT_HEADER_DTO", connection);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@orderId", SqlDbType.BigInt).Value = orderId;
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                PaymentHistoryDTO detail = new()
+                {
+                    Id = Utils.Utils.GetValue<int>(reader, "Id"),
+                    MontoPagado = Utils.Utils.GetValue<decimal>(reader, "MontoPagado"),
+                    EfectivoRecibido = Utils.Utils.GetValue<decimal>(reader, "EfectivoRecibido"),
+                    Vuelto = Utils.Utils.GetValue<decimal>(reader, "Vuelto"),
+                    FechaPagado = Utils.Utils.GetValue<DateTime>(reader, "FechaPagado"),
+                    NumeroPago = Utils.Utils.GetValue<int>(reader, "NumeroPago"),
+                    Observaciones = Utils.Utils.GetValueNull<string>(reader, "Observaciones"),
+                    PedidoId = Utils.Utils.GetValueNull<long>(reader, "PedidoId"),
+                    UsuarioRecibo = Utils.Utils.GetValueNull<long>(reader, "UsuarioRecibo"),
+                    NombreInstructorEntrega = Utils.Utils.GetValueNull<string>(reader, "NombreInstructorEntrega")
+                };
+
+                data.Add(detail);
+            }
+
+            return data;
+        }
+
         public static int EXEC_SP_GET_PAYMENT_NUMBER(string connectionString, long orderId)
         {
             try
