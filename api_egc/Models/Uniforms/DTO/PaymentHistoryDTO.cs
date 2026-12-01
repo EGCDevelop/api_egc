@@ -21,5 +21,7 @@
         public required long UsuarioRecibo { get; set; }
 
         public required string NombreInstructorEntrega { get; set; }
+
+        public List<PaymentHistoryDetails> Details { get; set; } = [];
     }
 }

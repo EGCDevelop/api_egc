@@ -44,6 +44,43 @@ namespace api_egc.Middles
             return data;
         }
 
+        public static List<PaymentHistoryDetails> EXEC_SP_GET_PAYMENT_HISTORY_DETAILS(string connectionString, long historialId)
+        {
+            List<PaymentHistoryDetails> data = [];
+
+            using SqlConnection connection = new(connectionString);
+            connection.Open();
+
+            using SqlCommand cmd = new("SP_GET_PAYMENT_HISTORY_DETAILS", connection);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@historialId", SqlDbType.BigInt).Value = historialId;
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                PaymentHistoryDetails detail = new()
+                {
+                    Id = Utils.Utils.GetValue<int>(reader, "Id"),
+                    PaymentHistoryId = Utils.Utils.GetValue<long>(reader, "PaymentHistoryId"),
+                    TypeMovement = Utils.Utils.GetValue<byte>(reader, "TypeMovement"),
+                    NumberOneBills = Utils.Utils.GetValue<int>(reader, "NumberOneBills"),
+                    NumberFiveBills = Utils.Utils.GetValue<int>(reader, "NumberFiveBills"),
+                    NumberTenBills = Utils.Utils.GetValue<int>(reader, "NumberTenBills"),
+                    NumberTwentyBills = Utils.Utils.GetValue<int>(reader, "NumberTwentyBills"),
+                    NumberFiftyBills = Utils.Utils.GetValue<int>(reader, "NumberFiftyBills"),
+                    NumberOneHundredBills = Utils.Utils.GetValue<int>(reader, "NumberOneHundredBills"),
+                    TwoHundredBills = Utils.Utils.GetValue<int>(reader, "TwoHundredBills")
+
+                };
+
+                data.Add(detail);
+            }
+
+            return data;
+        }
+
         public static int EXEC_SP_GET_PAYMENT_NUMBER(string connectionString, long orderId)
         {
             try
@@ -158,7 +195,7 @@ namespace api_egc.Middles
             cmd.Parameters.Add("@ChancheMoney", SqlDbType.Decimal).Value = history.ChancheMoney;
             cmd.Parameters.Add("@PaidDate", SqlDbType.DateTime).Value = history.PaidDate;
             cmd.Parameters.Add("@PaymentNumber", SqlDbType.SmallInt).Value = history.PaymentNumber;
-            cmd.Parameters.Add("@Observations", SqlDbType.DateTime).Value = string.IsNullOrEmpty(history.Observations) ? DBNull.Value : history.Observations;
+            cmd.Parameters.Add("@Observations", SqlDbType.NVarChar, -1).Value = string.IsNullOrEmpty(history.Observations) ? DBNull.Value : history.Observations;
             cmd.Parameters.Add("@OrderId", SqlDbType.BigInt).Value = history.OrderId;
             cmd.Parameters.Add("@UserReceived", SqlDbType.BigInt).Value = history.UserReceived;
             cmd.Parameters.Add(outputParam);

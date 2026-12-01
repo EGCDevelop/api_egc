@@ -357,7 +357,7 @@ namespace api_egc.Middles
             cmd.Parameters.Add("@OrderId", SqlDbType.BigInt).Value = order.Id;
             cmd.Parameters.Add("@AmountPaid", SqlDbType.Decimal).Value = order.AmountPaid;
             cmd.Parameters.Add("@AmountPending", SqlDbType.Decimal).Value = order.AmountPending;
-            cmd.Parameters.Add("@FullDeliveryDate", SqlDbType.DateTime).Value = order.FullDeliveryDate;
+            cmd.Parameters.Add("@FullDeliveryDate", SqlDbType.DateTime).Value = (object?)order.FullDeliveryDate ?? DBNull.Value;
             cmd.Parameters.Add("@FinancialState", SqlDbType.TinyInt).Value = order.FinancialState;
             cmd.Parameters.Add("@DeliveryState", SqlDbType.TinyInt).Value = order.DeliveryState;
 

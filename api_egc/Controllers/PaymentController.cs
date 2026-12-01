@@ -31,16 +31,16 @@ namespace api_egc.Controllers
         {
             try
             {
-                _logger.LogInformation($"Payment = {data.Payment.ToString()}");
-                _logger.LogInformation($"---------------------------------------------");
-                _logger.LogInformation($"Inflow = {data.Inflow.ToString()}");
-                _logger.LogInformation($"---------------------------------------------");
-                _logger.LogInformation($"Order = {data.Order.ToString()}");
-                _logger.LogInformation($"---------------------------------------------");
-                if (data.Outflow != null)
-                {
-                    _logger.LogInformation($"Outflow = {data.Outflow.ToString()}");
-                }
+                //_logger.LogInformation($"Payment = {data.Payment.ToString()}");
+                //_logger.LogInformation($"---------------------------------------------");
+                //_logger.LogInformation($"Inflow = {data.Inflow.ToString()}");
+                //_logger.LogInformation($"---------------------------------------------");
+                //_logger.LogInformation($"Order = {data.Order.ToString()}");
+                //_logger.LogInformation($"---------------------------------------------");
+                //if (data.Outflow != null)
+                //{
+                //    _logger.LogInformation($"Outflow = {data.Outflow.ToString()}");
+                //}
 
                 string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
 
@@ -80,6 +80,14 @@ namespace api_egc.Controllers
                 IntegranteDto member = AsistenciaUtils.EXEC_SP_GET_INTEGRANTE_BY_ID(connectionString, order.MemberId);
                 List<OrderDetailSummary> details = OrderMiddles.EXEC_SP_GET_ORDER_DETAIL_SUMMARY(connectionString, orderId);
                 List<PaymentHistoryDTO> paymentHistory = PaymentMiddles.EXEC_SP_GET_PAYMENT_HEADER_DTO(connectionString, orderId);
+
+                foreach (PaymentHistoryDTO payment in paymentHistory)
+                {
+                    payment.Details = PaymentMiddles.EXEC_SP_GET_PAYMENT_HISTORY_DETAILS(
+                        connectionString,
+                        payment.Id
+                    );
+                }
 
                 return Ok(new {
                     ok = true,
