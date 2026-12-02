@@ -167,5 +167,33 @@ namespace api_egc.Controllers
                 return StatusCode(500, fullMessage);
             }
         }
+
+        [HttpPut]
+        [Route("update_delivery_implement")]
+        public IActionResult UpdateDeliveryImplement([FromBody] UpdateDeliveryDTO data)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
+
+                OrderMiddles.TRANSACTION_UPDATE_DELIVERY_IMPLEMENT(connectionString, data);
+
+                return Ok(new
+                {
+                    ok = true
+                });
+            }
+            catch (Exception ex)
+            {
+                var fullMessage = ex.InnerException != null
+                                  ? $"{ex.Message} | Original: {ex.InnerException.Message}"
+                                  : ex.Message;
+
+                _logger.LogInformation($"fullMessage == {fullMessage}");
+                _logger.LogInformation($"StackTrace == {ex.StackTrace}");
+
+                return StatusCode(500, fullMessage);
+            }
+        }
     }
 }
