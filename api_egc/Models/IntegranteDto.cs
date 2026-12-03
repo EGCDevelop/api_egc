@@ -37,5 +37,29 @@
         public required int INTEstadoIntegrante { get; set; }
 
         public required long INTPUIdPuesto { get; set; }
+
+        public override string ToString()
+        {
+            return $"IntegranteDto = {{" +
+                   $"INTIdIntegrante={INTIdIntegrante}, " +
+                   $"INTNombres={INTNombres}, " +
+                   $"INTApellidos={INTApellidos}, " +
+                   $"INTEdad={INTEdad}, " +
+                   $"INTTelefono={INTTelefono}, " +
+                   $"INTESTIdEstablecimiento={INTESTIdEstablecimiento}, " +
+                   $"INTEstablecimientoNombre={INTEstablecimientoNombre}, " +
+                   $"INTCARIdCarrera={INTCARIdCarrera}, " +
+                   $"INTCarreraNombre={INTCarreraNombre}, " +
+                   $"INTGRAIdGrado={INTGRAIdGrado}, " +
+                   $"INTGradoNombre={INTGradoNombre}, " +
+                   $"INTSeccion={INTSeccion}, " +
+                   $"INTESCIdEscuadra={INTESCIdEscuadra}, " +
+                   $"INTEsNuevo={INTEsNuevo}, " +
+                   $"INTNombreEncargado={INTNombreEncargado}, " +
+                   $"INTTelefonoEncargado={INTTelefonoEncargado}, " +
+                   $"INTEstadoIntegrante={INTEstadoIntegrante}, " +
+                   $"INTPUIdPuesto={INTPUIdPuesto}" +
+                   $"}}";
+        }
     }
 }

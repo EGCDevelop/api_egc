@@ -134,6 +134,72 @@ namespace api_egc.Utils
             return list;
         }
 
+        public static List<IntegranteFullDTO> EXEC_SP_GET_INTEGRANTE_FULL_DTO(string connectionString, long memberId,
+            byte memberState = 1, long memberQuadId = 0, long memberEstablishmentId = 0, long memberCareerId = 0,
+            long memberAcademicDegreeId = 0, long memberPositionId = 0, byte memberCategoryId = 0,
+            byte memberMedicalCondition = 0)
+        {
+            List<IntegranteFullDTO> list = [];
+
+            using (SqlConnection conn = new(connectionString))
+            {
+                conn.Open();
+
+                using (SqlCommand cmd = new("SP_GET_INTEGRANTE_FULL_DTO", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add("@memberId", SqlDbType.BigInt).Value = memberId;
+                    cmd.Parameters.Add("@memberState", SqlDbType.TinyInt).Value = memberState;
+                    cmd.Parameters.Add("@memberQuadId", SqlDbType.BigInt).Value = memberQuadId;
+                    cmd.Parameters.Add("@memberEstablishmentId", SqlDbType.BigInt).Value = memberEstablishmentId;
+                    cmd.Parameters.Add("@memberCareerId", SqlDbType.BigInt).Value = memberCareerId;
+                    cmd.Parameters.Add("@memberAcademicDegreeId", SqlDbType.BigInt).Value = memberAcademicDegreeId;
+                    cmd.Parameters.Add("@memberPositionId", SqlDbType.BigInt).Value = memberPositionId;
+                    cmd.Parameters.Add("@memberCategoryId", SqlDbType.TinyInt).Value = memberCategoryId;
+                    cmd.Parameters.Add("@memberMedicalCondition", SqlDbType.TinyInt).Value = memberMedicalCondition;
+
+                    using SqlDataReader reader = cmd.ExecuteReader();
+
+                    while (reader.Read())
+                    {
+                        IntegranteFullDTO member = new()
+                        {
+                            IdIntegrante = Utils.GetValue<long>(reader, "IdIntegrante"),
+                            Nombres = Utils.GetValue<string>(reader, "Nombres"),
+                            Apellidos = Utils.GetValue<string>(reader, "Apellidos"),
+                            Edad = Utils.GetValue<int>(reader, "Edad"),
+                            Telefono = Utils.GetValue<string>(reader, "Telefono"),
+                            IdEstablecimiento = Utils.GetValue<long>(reader, "IdEstablecimiento"),
+                            NombreEstablecimiento = Utils.GetValue<string>(reader, "NombreEstablecimiento"),
+                            OtroEstablecimientoNombre = Utils.GetValueNull<string>(reader, "OtroEstablecimientoNombre"),
+                            IdCarrera = Utils.GetValue<long>(reader, "IdCarrera"),
+                            NombreCarrera = Utils.GetValue<string>(reader, "NombreCarrera"),
+                            OtroCarreraNombre = Utils.GetValueNull<string>(reader, "OtroCarreraNombre"),
+                            IdGrado = Utils.GetValue<long>(reader, "IdGrado"),
+                            NombreGrado = Utils.GetValue<string>(reader, "NombreGrado"),
+                            OtroGradoNombre = Utils.GetValueNull<string>(reader, "OtroGradoNombre"),
+                            Seccion = Utils.GetValue<string>(reader, "Seccion"),
+                            IdEscuadra = Utils.GetValue<long>(reader, "IdEscuadra"),
+                            NombreEscuadra = Utils.GetValue<string>(reader, "NombreEscuadra"),
+                            EsNuevo = Utils.GetValue<byte>(reader, "EsNuevo"),
+                            NombreEncargado = Utils.GetValue<string>(reader, "NombreEncargado"),
+                            TelefonoEncargado = Utils.GetValue<string>(reader, "TelefonoEncargado"),
+                            IdPuesto = Utils.GetValue<long>(reader, "IdPuesto"),
+                            NombrePuesto = Utils.GetValue<string>(reader, "NombrePuesto"),
+                            Usuario = Utils.GetValueNull<string>(reader, "Usuario"),
+                            ComplicacionMedica = Utils.GetValue<byte>(reader, "ComplicacionMedica"),
+                            DescripcionComplicacionMedica = Utils.GetValueNull<string>(reader, "DescripcionComplicacionMedica"),
+                            PerteneceALinea = Utils.GetValue<byte>(reader, "PerteneceALinea"),
+                            IdCategoria = Utils.GetValue<byte>(reader, "IdCategoria"),
+                            NombreCategoria = Utils.GetValue<string>(reader, "NombreCategoria"),
+                        };
+
+                        list.Add(member);
+                    }
+                }
+            }
+            return list;
+        }
 
         public static void EXEC_SP_UPDATE_MEMBER(string connectionString, long id, string firstName, string lastName, string cellPhone,
             long squadId, long positionId, long isActive, long isAncient, long establecimientoId, string anotherEstablishment,

@@ -109,5 +109,53 @@ namespace api_egc.Controllers
                 return StatusCode(500, fullMessage);
             }
         }
+
+        [HttpGet]
+        [Route("statement_account")]
+        public IActionResult GetStatementAccount([FromQuery] long orderId)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
+                string folder = _configuration["ExcelSettings:Folder"]!;
+                string fileName = _configuration["ExcelSettings:FileName"]!;
+
+                string filePath = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    folder,
+                    fileName
+                );
+
+                UniformOrder order = OrderMiddles.EXEC_SP_GET_ORDER_BY_ID(connectionString, orderId);
+                //IntegranteDto member = AsistenciaUtils.EXEC_SP_GET_INTEGRANTE_BY_ID(connectionString, order.MemberId);
+                List<IntegranteFullDTO> memberSearch = MemberUtils.EXEC_SP_GET_INTEGRANTE_FULL_DTO(connectionString, order.MemberId);
+                IntegranteFullDTO member = memberSearch[0];
+                List<OrderDetailSummary> details = OrderMiddles.EXEC_SP_GET_ORDER_DETAIL_SUMMARY(connectionString, orderId);
+                List<PaymentHistoryDTO> paymentHistory = PaymentMiddles.EXEC_SP_GET_PAYMENT_HEADER_DTO(connectionString, orderId);
+
+                foreach (PaymentHistoryDTO payment in paymentHistory)
+                {
+                    payment.Details = PaymentMiddles.EXEC_SP_GET_PAYMENT_HISTORY_DETAILS(
+                        connectionString,
+                        payment.Id
+                    );
+                }
+                _logger.LogInformation($"member = {member.ToString()}");
+                byte[] pdf = StatementAccount.CreatePdf(order, member, details, paymentHistory, filePath);
+
+                return File(pdf, "application/pdf", $"EstadoCuenta_{orderId}.pdf");
+            }
+            catch (Exception ex)
+            {
+                var fullMessage = ex.InnerException != null
+                                  ? $"{ex.Message} | Original: {ex.InnerException.Message}"
+                                  : ex.Message;
+
+                _logger.LogInformation($"fullMessage == {fullMessage}");
+                _logger.LogInformation($"StackTrace == {ex.StackTrace}");
+
+                return StatusCode(500, fullMessage);
+            }
+        }
     }
 }

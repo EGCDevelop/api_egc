@@ -372,7 +372,7 @@ namespace api_egc.Middles
 
             cmd.Parameters.Add("@Id", SqlDbType.BigInt).Value = details.Id;
             cmd.Parameters.Add("@DeliveryState", SqlDbType.TinyInt).Value = details.DeliveryState;
-            cmd.Parameters.Add("@UserDelivery", SqlDbType.BigInt).Value = details.UserDelivery;
+            cmd.Parameters.Add("@UserDelivery", SqlDbType.BigInt).Value = details.UserDelivery == 0 ? DBNull.Value : details.UserDelivery;
             cmd.Parameters.Add("@DeliveryDate", SqlDbType.DateTime).Value = details.DeliveryDate;
             cmd.Parameters.Add("@DeliveryReversalComments", SqlDbType.NVarChar, -1).Value = string.IsNullOrEmpty(details.DeliveryReversalComments) ? DBNull.Value : details.DeliveryReversalComments;
             cmd.Parameters.Add("@StateActive", SqlDbType.TinyInt).Value = details.StateActive;
@@ -436,6 +436,67 @@ namespace api_egc.Middles
 
                 throw new Exception(
                     $"TRANSACTION_UPDATE_DELIVERY_IMPLEMENT: Error inesperado al actualizar orden: {ex.Message}",
+                    ex);
+            }
+        }
+
+        public static void TRANSACTION_REVERT_DELIVERY_IMPLEMENT(string connectionString, RevertDeliveryDTO data)
+        {
+            using SqlConnection connection = new(connectionString);
+            connection.Open();
+
+            using SqlTransaction transaction = connection.BeginTransaction();
+
+            try
+            {
+                UniformOrderDetails details = new()
+                {
+                    Id = data.OrderDetail.Id,
+                    DeliveryDate = data.OrderDetail.FechaEntrega,
+                    DeliveryReversalComments = data.OrderDetail.ComentariosReversionEntrega,
+                    DeliveryState = data.OrderDetail.EstadoEntrega,
+                    OrderId = data.OrderDetail.OrderId,
+                    UserDelivery = (long)data.OrderDetail.UsuarioEntrega!,
+                    UniformId = 0,
+                    StateActive = 1
+                };
+
+                EXEC_SP_UPDATE_ORDER(connection, transaction, data.UniformOrder);
+                EXEC_SP_UPDATE_ORDER_DETAIL(connection, transaction, details);
+
+                string logMessage = $"El usuario | {data.UserId} - {data.UserName}| realizó la reversión de entrega para el implemento : {data.OrderDetail.Nombre} " +
+                    $"| Fecha de reversión: {DateTime.Now} | Comentario: {data.OrderDetail.ComentariosReversionEntrega}";
+
+                PaymentMiddles.EXEC_SP_INSERT_PAYMENT_LOGS(connection, transaction, logMessage, data.UserId);
+
+                transaction.Commit();
+            }
+            catch (SqlException ex)
+            {
+                transaction.Rollback();
+
+                throw new Exception(
+                    $"TRANSACTION_REVERT_DELIVERY_IMPLEMENT: Error de SQL Server. " +
+                    $"Procedimiento: {ex.Procedure}. " +
+                    $"Línea: {ex.LineNumber}. " +
+                    $"Error SQL #{ex.Number}: {ex.Message}",
+                    ex);
+            }
+            catch (InvalidCastException ex)
+            {
+                transaction.Rollback();
+
+                throw new Exception(
+                    "TRANSACTION_REVERT_DELIVERY_IMPLEMENT: El tipo de dato devuelto por el procedimiento " +
+                    "EXEC_SP_UPDATE_ORDER_DETAIL no coincide con el esperado. " +
+                    ex);
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+
+                throw new Exception(
+                    $"TRANSACTION_REVERT_DELIVERY_IMPLEMENT: Error inesperado al actualizar orden: {ex.Message}",
                     ex);
             }
         }
