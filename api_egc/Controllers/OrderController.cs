@@ -223,5 +223,37 @@ namespace api_egc.Controllers
                 return StatusCode(500, fullMessage);
             }
         }
+
+        [HttpGet]
+        [Route("get_order_by_instructors")]
+        public IActionResult GetOrderByInstructors([FromQuery] string? like, [FromQuery] string? squadId, [FromQuery] byte? deliveryState)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
+                int year = DateTime.Now.Year;
+
+                string search = string.IsNullOrWhiteSpace(like) ? "%" : like.ToLower();
+
+                List<OrderByInstructorsDTO> data = OrderMiddles.EXEC_SP_GET_ORDER_BY_INSTRUCTORS(connectionString, search, squadId, deliveryState);
+
+                return Ok(new
+                {
+                    ok = true,
+                    list = data
+                });
+            }
+            catch (Exception ex)
+            {
+                var fullMessage = ex.InnerException != null
+                                  ? $"{ex.Message} | Original: {ex.InnerException.Message}"
+                                  : ex.Message;
+
+                _logger.LogInformation($"fullMessage == {fullMessage}");
+                _logger.LogInformation($"StackTrace == {ex.StackTrace}");
+
+                return StatusCode(500, fullMessage);
+            }
+        }
     }
 }

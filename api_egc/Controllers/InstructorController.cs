@@ -101,12 +101,6 @@ namespace api_egc.Controllers
                 string connectionString = _configuration.GetConnectionString(ConfigController.CurrentEnvironment)!;
                 string search = string.IsNullOrWhiteSpace(like) ? "%" : like.ToLower();
 
-                _logger.LogInformation($"search = {search}");
-                _logger.LogInformation($"state = {state}");
-                _logger.LogInformation($"puesto = {puesto}");
-                _logger.LogInformation($"usuarioId = {usuarioId}");
-
-
                 List<Instructor> list = InstructorUtils.EXEC_SP_GET_INSTRUCTORS_BY_FILTERS(connectionString, state, puesto, search, usuarioId);
 
                 return Ok(new

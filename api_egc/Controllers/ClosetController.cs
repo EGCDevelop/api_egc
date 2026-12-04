@@ -2,6 +2,7 @@
 using api_egc.Models.Uniforms;
 using api_egc.Models.Uniforms.DTO;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace api_egc.Controllers
 {
@@ -85,6 +86,8 @@ namespace api_egc.Controllers
                 {
                     currentSquadId = 6;
                 }
+
+                _logger.LogInformation($"currentSquadId = {currentSquadId}");
 
                 List<ClosetDTO> list = ClosetMiddles.EXEC_SP_GET_CLOSET_BY_SQUAD_DTO(connectionString, currentSquadId);
 

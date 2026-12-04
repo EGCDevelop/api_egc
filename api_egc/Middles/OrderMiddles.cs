@@ -500,5 +500,54 @@ namespace api_egc.Middles
                     ex);
             }
         }
+
+        public static List<OrderByInstructorsDTO> EXEC_SP_GET_ORDER_BY_INSTRUCTORS(string connectionString,
+            string like, string? squadId, byte? deliveryState = 0)
+        {
+            List<OrderByInstructorsDTO> data = [];
+
+            using SqlConnection connection = new(connectionString);
+            connection.Open();
+
+            using SqlCommand cmd = new("SP_GET_ORDER_BY_INSTRUCTORS", connection);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@IdEscuadra", SqlDbType.NVarChar, -1).Value = (object?)squadId ?? DBNull.Value;
+            cmd.Parameters.Add("@Like", SqlDbType.NVarChar, 100).Value = string.IsNullOrEmpty(like) ? DBNull.Value : like;
+            cmd.Parameters.Add("@deliveryState", SqlDbType.TinyInt).Value = deliveryState;
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                OrderByInstructorsDTO order = new()
+                {
+                    IdPedido = Utils.Utils.GetValue<long>(reader, "IdPedido"),
+                    GranTotal = Utils.Utils.GetValue<decimal>(reader, "GranTotal"),
+                    MontoAbonado = Utils.Utils.GetValue<decimal>(reader, "MontoAbonado"),
+                    MontoPendiente = Utils.Utils.GetValue<decimal>(reader, "MontoPendiente"),
+                    FechaCreacion = Utils.Utils.GetValue<DateTime>(reader, "FechaCreacion"),
+                    FechaEntregaCompleta = Utils.Utils.GetValueNull<DateTime>(reader, "FechaEntregaCompleta"),
+                    IdInstructor = Utils.Utils.GetValue<long>(reader, "IdInstructor"),
+                    NombreInstructor = Utils.Utils.GetValue<string>(reader, "NombreInstructor"),
+                    ApellidoInstructor = Utils.Utils.GetValue<string>(reader, "ApellidoInstructor"),
+                    EstadoFinanciero = Utils.Utils.GetValue<byte>(reader, "EstadoFinanciero"),
+                    NombreEstadoFinanciero = Utils.Utils.GetValue<string>(reader, "NombreEstadoFinanciero"),
+                    EstadoEntrega = Utils.Utils.GetValue<byte>(reader, "EstadoEntrega"),
+                    NombreEstadoEntrega = Utils.Utils.GetValue<string>(reader, "NombreEstadoEntrega"),
+                    IdIntegrante = Utils.Utils.GetValue<long>(reader, "IdIntegrante"),
+                    Nombres = Utils.Utils.GetValue<string>(reader, "Nombres"),
+                    Apellidos = Utils.Utils.GetValue<string>(reader, "Apellidos"),
+                    EsNuevo = Utils.Utils.GetValue<byte>(reader, "EsNuevo"),
+                    IdEscuadra = Utils.Utils.GetValue<long>(reader, "IdEscuadra"),
+                    NombreEscuadra = Utils.Utils.GetValue<string>(reader, "NombreEscuadra")
+
+                };
+
+                data.Add(order);
+            }
+
+            return data;
+        }
     }
 }
