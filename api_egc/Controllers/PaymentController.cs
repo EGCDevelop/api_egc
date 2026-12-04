@@ -77,7 +77,8 @@ namespace api_egc.Controllers
             {
                 string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
                 UniformOrder order = OrderMiddles.EXEC_SP_GET_ORDER_BY_ID(connectionString, orderId);
-                IntegranteDto member = AsistenciaUtils.EXEC_SP_GET_INTEGRANTE_BY_ID(connectionString, order.MemberId);
+                List<IntegranteFullDTO> memberSearch = MemberUtils.EXEC_SP_GET_INTEGRANTE_FULL_DTO(connectionString, order.MemberId);
+                IntegranteFullDTO member = memberSearch[0];
                 List<OrderDetailSummary> details = OrderMiddles.EXEC_SP_GET_ORDER_DETAIL_SUMMARY(connectionString, orderId);
                 List<PaymentHistoryDTO> paymentHistory = PaymentMiddles.EXEC_SP_GET_PAYMENT_HEADER_DTO(connectionString, orderId);
 
@@ -127,7 +128,6 @@ namespace api_egc.Controllers
                 );
 
                 UniformOrder order = OrderMiddles.EXEC_SP_GET_ORDER_BY_ID(connectionString, orderId);
-                //IntegranteDto member = AsistenciaUtils.EXEC_SP_GET_INTEGRANTE_BY_ID(connectionString, order.MemberId);
                 List<IntegranteFullDTO> memberSearch = MemberUtils.EXEC_SP_GET_INTEGRANTE_FULL_DTO(connectionString, order.MemberId);
                 IntegranteFullDTO member = memberSearch[0];
                 List<OrderDetailSummary> details = OrderMiddles.EXEC_SP_GET_ORDER_DETAIL_SUMMARY(connectionString, orderId);
@@ -140,7 +140,6 @@ namespace api_egc.Controllers
                         payment.Id
                     );
                 }
-                _logger.LogInformation($"member = {member.ToString()}");
                 byte[] pdf = StatementAccount.CreatePdf(order, member, details, paymentHistory, filePath);
 
                 return File(pdf, "application/pdf", $"EstadoCuenta_{orderId}.pdf");

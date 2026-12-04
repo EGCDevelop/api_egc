@@ -98,7 +98,7 @@ namespace api_egc.Utils
                         });
 
                         row.ConstantItem(150).AlignRight().Text(
-                            $"Generado: {DateTime.Now:dd/MM/yyyy · HH:mm}")
+                            $"Guatemala: {DateTime.Now:dd/MM/yyyy · HH:mm}")
                             .FontSize(8).FontColor(Muted);
                     });
 
