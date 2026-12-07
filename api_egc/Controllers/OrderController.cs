@@ -226,21 +226,28 @@ namespace api_egc.Controllers
 
         [HttpGet]
         [Route("get_order_by_instructors")]
-        public IActionResult GetOrderByInstructors([FromQuery] string? like, [FromQuery] string? squadId, [FromQuery] byte? deliveryState)
+        public IActionResult GetOrderByInstructors([FromQuery] string? like, [FromQuery] string? squadId, 
+            [FromQuery] byte? deliveryState, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
             try
             {
                 string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
-                int year = DateTime.Now.Year;
+                page = Math.Max(1, page);
+                pageSize = Math.Clamp(pageSize, 1, 50);
 
                 string search = string.IsNullOrWhiteSpace(like) ? "%" : like.ToLower();
 
-                List<OrderByInstructorsDTO> data = OrderMiddles.EXEC_SP_GET_ORDER_BY_INSTRUCTORS(connectionString, search, squadId, deliveryState);
+                var (data, totalRows) = OrderMiddles.EXEC_SP_GET_ORDER_BY_INSTRUCTORS(connectionString, search, squadId, 
+                    deliveryState, page, pageSize);
 
                 return Ok(new
                 {
                     ok = true,
-                    list = data
+                    list = data,
+                    page,
+                    pageSize,
+                    totalRows,
+                    totalPages = (int)Math.Ceiling(totalRows / (double)pageSize)
                 });
             }
             catch (Exception ex)

@@ -501,10 +501,11 @@ namespace api_egc.Middles
             }
         }
 
-        public static List<OrderByInstructorsDTO> EXEC_SP_GET_ORDER_BY_INSTRUCTORS(string connectionString,
-            string like, string? squadId, byte? deliveryState = 0)
+        public static (List<OrderByInstructorsDTO>, int TotalRows) EXEC_SP_GET_ORDER_BY_INSTRUCTORS(string connectionString,
+            string like, string? squadId, byte? deliveryState = 0, int page = 1, int pageSize = 10)
         {
             List<OrderByInstructorsDTO> data = [];
+            int totalRows = 0;
 
             using SqlConnection connection = new(connectionString);
             connection.Open();
@@ -515,11 +516,18 @@ namespace api_egc.Middles
             cmd.Parameters.Add("@IdEscuadra", SqlDbType.NVarChar, -1).Value = (object?)squadId ?? DBNull.Value;
             cmd.Parameters.Add("@Like", SqlDbType.NVarChar, 100).Value = string.IsNullOrEmpty(like) ? DBNull.Value : like;
             cmd.Parameters.Add("@deliveryState", SqlDbType.TinyInt).Value = deliveryState;
+            cmd.Parameters.Add("@Page", SqlDbType.Int).Value = page;
+            cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
 
             using SqlDataReader reader = cmd.ExecuteReader();
 
             while (reader.Read())
             {
+                if(totalRows == 0)
+                {
+                    totalRows = Utils.Utils.GetValue<int>(reader, "TotalRows");
+                }
+
                 OrderByInstructorsDTO order = new()
                 {
                     IdPedido = Utils.Utils.GetValue<long>(reader, "IdPedido"),
@@ -547,7 +555,7 @@ namespace api_egc.Middles
                 data.Add(order);
             }
 
-            return data;
+            return (data, totalRows);
         }
     }
 }
