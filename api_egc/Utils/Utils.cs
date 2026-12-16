@@ -1,4 +1,5 @@
-﻿using api_egc.Models.Uniforms;
+﻿using api_egc.Models.CashClosing;
+using api_egc.Models.Uniforms;
 using api_egc.Models.Uniforms.DTO;
 using Microsoft.Data.SqlClient;
 using System.Text;
@@ -37,6 +38,16 @@ namespace api_egc.Utils
 
             return (T)Convert.ChangeType(value, typeof(T));
         }
+
+        public static T? GetDateValueNull<T>(SqlDataReader reader, string column) where T : struct
+        {
+            int ordinal = reader.GetOrdinal(column);
+
+            return reader.IsDBNull(ordinal)
+                ? null
+                : reader.GetFieldValue<T>(ordinal);
+        }
+
 
         public static String UsernameGenerate(string name, string lastName)
         {
@@ -128,15 +139,58 @@ namespace api_egc.Utils
                 : "ninguno";
         }
 
-        private static void AddBillDescription(
-    List<string> bills,
-    int quantity,
-    string denomination)
+        private static void AddBillDescription(List<string> bills, int quantity, string denomination)
         {
             if (quantity > 0)
             {
                 bills.Add($"{quantity} billete(s) de {denomination}");
             }
+        }
+
+        public static CashRegisterClosingDetail MapearBilletes(List<Billetes> billetes)
+        {
+            CashRegisterClosingDetail result = new CashRegisterClosingDetail{
+                Id = 0,
+                ClosingId = 0,
+                NumberOneBills = 0,
+                NumberFiveBills = 0,
+                NumberTenBills = 0,
+                NumberTwentyBills = 0,
+                NumberFiftyBills = 0,
+                NumberOneHundredBills = 0,
+                TwoHundredBills = 0,
+            };
+
+            foreach (var billete in billetes)
+            {
+                switch (billete.Denominacion)
+                {
+                    case 200:
+                        result.TwoHundredBills = billete.Cantidad;
+                        break;
+                    case 100:
+                        result.NumberOneHundredBills = billete.Cantidad;
+                        break;
+                    case 50:
+                        result.NumberFiftyBills = billete.Cantidad;
+                        break;
+                    case 20:
+                        result.NumberTwentyBills = billete.Cantidad;
+                        break;
+                    case 10:
+                        result.NumberTenBills = billete.Cantidad;
+                        break;
+                    case 5:
+                        result.NumberFiveBills = billete.Cantidad;
+                        break;
+                    case 1:
+                        result.NumberOneBills = billete.Cantidad;
+                        break;
+                }
+            }
+
+            return result;
+
         }
 
     }

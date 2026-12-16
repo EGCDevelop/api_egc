@@ -44,12 +44,16 @@ namespace api_egc.Controllers
 
                 string connectionString = _configuration.GetConnectionString("DbEgcConnection")!;
 
+                // buscamos un cierre de caja existen para un usuario
+                CashClosing? cashClosing = PaymentMiddles.EXEC_SP_GET_CASH_REGISTER_CLOSING(connectionString, data.Payment.UserReceived, 
+                    DateTime.Now, 1);
+                
                 // obtenemos el numero de pago correspondiente a la orden
                 int paymentNumber = PaymentMiddles.EXEC_SP_GET_PAYMENT_NUMBER(connectionString, data.Payment.OrderId);
                 paymentNumber++;
                 data.Payment.PaymentNumber = paymentNumber;
 
-                PaymentMiddles.TRANSACTION_SAVE_PAYMENT_HISTORY(connectionString, data);
+                PaymentMiddles.TRANSACTION_SAVE_PAYMENT_HISTORY(connectionString, data, cashClosing);
 
                 return Ok(new
                 {
