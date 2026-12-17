@@ -107,6 +107,7 @@ namespace api_egc.Controllers
                 long isActive = long.Parse(json["isActive"]!.ToString());
                 long isAncient = long.Parse(json["isAncient"]!.ToString());
                 int categoryId = int.Parse(json["categoryId"]!.ToString());
+                string dateBirth = json["dateBirth"]!.ToString();
 
                 int age = 0;
                 if (json.ContainsKey("age") && json["age"] != null && json["age"]!.ToString() != "")
@@ -142,7 +143,7 @@ namespace api_egc.Controllers
                 MemberUtils.EXEC_SP_UPDATE_MEMBER(connectionString, id, firstName, lastName, cellPhone, squadId, positionId,
                     isActive, isAncient, establecimientoId, anotherEstablishment, courseId, courseName, degreeId, section,
                     fatherName, fatherCell, age, username, password, complicacionMedica, 
-                    perteneceALinea, tipoLinea, encargadoLinea, categoryId, descripcionComplicacionMedica);
+                    perteneceALinea, tipoLinea, encargadoLinea, categoryId, descripcionComplicacionMedica, dateBirth);
 
                 GeneralMethodsUtils.EXEC_SP_UPDATE_MEMBER_PER_YEAR(connectionString, id, squadId, positionId,
                     perteneceALinea, encargadoLinea, categoryId);
@@ -176,13 +177,13 @@ namespace api_egc.Controllers
                 // DATOS DE INTEGRANTE
                 string firstName = json["firstName"]!.ToString();
                 string lastName = json["lastName"]!.ToString();
+                string dateBirth = json["dateBirth"]!.ToString();
                 int age = int.Parse(json["age"]!.ToString());
                 string cellPhone = json["cellPhone"]!.ToString();
                 long squadId = long.Parse(json["squadId"]!.ToString());
                 long positionId = long.Parse(json["positionId"]!.ToString());
                 bool isActive = bool.Parse(json["isActive"]!.ToString());
                 bool isAncient = bool.Parse(json["isAncient"]!.ToString());
-                
 
                 // DATOS DE CARRERA
                 long establecimientoId = long.Parse(json["establecimientoId"]!.ToString());
@@ -204,7 +205,7 @@ namespace api_egc.Controllers
                 MemberUtils.EXEC_SP_INSERT_MEMBER(connectionString, firstName, lastName, age, cellPhone,
                     establecimientoId, complicacionMedica, anotherEstablishment, courseId, courseName, degreeId, degreeName,
                     section, squadId, positionId, isAncient, categoryId, fatherName, fatherCell, isActive, username,
-                    descripcionComplicacionMedica);
+                    descripcionComplicacionMedica, dateBirth);
 
                 List<IntegrantePerYearDto> list = GeneralMethodsUtils.EXEC_SP_GET_BY_INSERT_PER_YEAR(connectionString);
 

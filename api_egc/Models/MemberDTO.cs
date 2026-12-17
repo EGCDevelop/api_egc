@@ -61,5 +61,7 @@
         public byte? EncargadoLinea { get; set; }
 
         public int Categoria { get; set; }
+
+        public DateOnly? FechaNacimiento { get; set; }
     }
 }

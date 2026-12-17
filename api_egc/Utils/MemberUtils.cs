@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using Microsoft.Data.SqlClient;
 using api_egc.Models;
+using System.Globalization;
 
 namespace api_egc.Utils
 {
@@ -125,7 +126,9 @@ namespace api_egc.Utils
                         PerteneceALinea = Utils.GetValue<byte>(reader, "PerteneceALinea"),
                         TipoLinea = Utils.GetValueNull<byte>(reader, "TipoLinea"),
                         EncargadoLinea = Utils.GetValueNull<byte>(reader, "EncargadoLinea"),
-                        Categoria = Utils.GetValueNull<int>(reader, "Categoria")
+                        Categoria = Utils.GetValueNull<int>(reader, "Categoria"),
+                        FechaNacimiento = DateOnly.FromDateTime(Utils.GetValue<DateTime>(reader, "FechaNacimiento"))
+
                     };
 
                     list.Add(member);
@@ -205,8 +208,10 @@ namespace api_egc.Utils
             long squadId, long positionId, long isActive, long isAncient, long establecimientoId, string anotherEstablishment,
             long courseId, string courseName, long degreeId, string section, string fatherName, string fatherCell,
             int age, string username, string password, byte complicacionMedica,
-            int perteneceALinea, int tipoLinea, int encargadoLinea, int categoryId, string? descripcionComplicacionMedica)
+            int perteneceALinea, int tipoLinea, int encargadoLinea, int categoryId, string? descripcionComplicacionMedica,
+            string? dateBirth)
         {
+            DateTime birthDate = DateTime.ParseExact(dateBirth!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
             using SqlConnection connection = new(connectionString);
             connection.Open();
 
@@ -215,6 +220,7 @@ namespace api_egc.Utils
             cmd.Parameters.Add("@INTIdIntegrante", SqlDbType.BigInt).Value = id;
             cmd.Parameters.Add("@INTNombres", SqlDbType.NVarChar).Value = firstName;
             cmd.Parameters.Add("@INTApellidos", SqlDbType.NVarChar).Value = lastName;
+            cmd.Parameters.Add("@dateBirth", SqlDbType.Date).Value = birthDate;
             cmd.Parameters.Add("@Age", SqlDbType.Int).Value = age;
             cmd.Parameters.Add("@INTTelefono", SqlDbType.VarChar).Value = cellPhone;
             cmd.Parameters.Add("@INTESCIdEscuadra", SqlDbType.BigInt).Value = squadId;
@@ -249,8 +255,11 @@ namespace api_egc.Utils
             string cellPhone, long establecimientoId, byte complicacionMedica, string? anotherEstablishment, long courseId, string? courseName,
             long degreeId, string? degreeName, string section, long squadId, long positionId,
             bool isAncient, int categoryId, string? fatherName, string? fatherCell, bool isActive, string? username,
-            string? descripcionComplicacionMedica)
+            string? descripcionComplicacionMedica, string? dateBirth)
         {
+
+            DateTime birthDate = DateTime.ParseExact(dateBirth!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
             using SqlConnection connection = new(connectionString);
             connection.Open();
 
@@ -260,6 +269,7 @@ namespace api_egc.Utils
             cmd.Parameters.Add("@INTNombres", SqlDbType.NVarChar).Value = firstName;
             cmd.Parameters.Add("@INTApellidos", SqlDbType.NVarChar).Value = lastName;
             cmd.Parameters.Add("@INTEdad", SqlDbType.Int).Value = years;
+            cmd.Parameters.Add("@dateBirth", SqlDbType.Date).Value = birthDate;
 
             cmd.Parameters.Add("@INTTelefono", SqlDbType.VarChar).Value = cellPhone;
             cmd.Parameters.Add("@INTESTIdEstablecimiento", SqlDbType.BigInt).Value = establecimientoId;
